@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 2,
+  "releaseVersion": "0.1.0-beta.9",
+  "requirements": {
+    "node": ">=20.19.0"
+  },
+  "tools": [
+    "claude",
+    "codex"
+  ],
+  "sources": [
+    {
+      "id": "workspace-agent-add-projects-skill",
+      "kind": "asset",
+      "path": "templates/agent/codew-add-projects.SKILL.md",
+      "sha256": "e4227971cd70c3fab6c0cdd47e644f90425e827e71c37b9660b091421c849e00"
+    },
+    {
+      "id": "workspace-agent-add-projects-openai",
+      "kind": "asset",
+      "path": "templates/agent/codex/add-projects-openai.yaml",
+      "sha256": "5518afb9a32444c1f6ee1308653fa9301991873aa45a6d303d32c7a9fc69583b"
+    },
+    {
+      "id": "workspace-agent-resolve-branch-skill",
+      "kind": "asset",
+      "path": "templates/agent/codew-resolve-branch.SKILL.md",
+      "sha256": "eaa29f271990b4058b584ef79360963fc57bc76b25f5403d34c7f00a9b66c033"
+    },
+    {
+      "id": "workspace-agent-resolve-branch-openai",
+      "kind": "asset",
+      "path": "templates/agent/codex/resolve-branch-openai.yaml",
+      "sha256": "e854ad71826040b985bbf698c5adf7bd67da8b42465934a80fdeb09669ff4b23"
+    },
+    {
+      "id": "workspace-agent-claude-add-projects-command",
+      "kind": "asset",
+      "path": "templates/agent/claude/add-projects.md",
+      "sha256": "19d431eb55590377539bd8b11c46fabc2c9c45ebad1cc0bcfe1907073d1d5d14"
+    },
+    {
+      "id": "workspace-agent-cli-skill",
+      "kind": "asset",
+      "path": "templates/agent/code-workspace-cli/SKILL.md",
+      "sha256": "ce539bdeac814f04d23c1c8dcf008ebf1c8f792c4890e7f4cf8e8f8e01cbdc54"
+    },
+    {
+      "id": "workspace-agent-cli-commands",
+      "kind": "asset",
+      "path": "templates/agent/code-workspace-cli/references/commands.md",
+      "sha256": "e684db824c2d570e94bda7b4487fd25b5993bf8bd4653b0dca6e12df9d551eed"
+    },
+    {
+      "id": "workspace-agent-cli-troubleshooting",
+      "kind": "asset",
+      "path": "templates/agent/code-workspace-cli/references/troubleshooting.md",
+      "sha256": "173b0c7926a4670736544f7b75e3b67d4b3c42bd03ccaa03645f8708ac771b01"
+    },
+    {
+      "id": "workspace-agent-cli-openai",
+      "kind": "asset",
+      "path": "templates/agent/code-workspace-cli/agents/openai.yaml",
+      "sha256": "6e4e5e4824f1f8cacd5617f68bc7abf27a0bbe1d0767a79574022a8d658760fc"
+    }
+  ],
+  "managedFiles": [
+    {
+      "id": "workspace-user-guide",
+      "target": "USER_GUIDE.md",
+      "allowMissing": true,
+      "desired": {
+        "source": "templates/USER_GUIDE.template.md",
+        "sha256": "79d635871bd3917ba2a99ad7aa6d68794a4f1c4b2b6da482f227b1437bd7114c"
+      },
+      "render": {
+        "variables": [
+          "WORKSPACE_USER_GUIDE"
+        ]
+      },
+      "provenance": {
+        "kind": "template"
+      }
+    },
+    {
+      "id": "codex-add-projects-skill",
+      "target": ".codex/skills/codew-add-projects/SKILL.md",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/codew-add-projects.SKILL.md",
+        "sha256": "e4227971cd70c3fab6c0cdd47e644f90425e827e71c37b9660b091421c849e00"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "844609c6903f6bcd4db54316b81b24a800910899d2732b299e2c5ea1aad1a35e"
+        },
+        {
+          "sha256": "d42d6055203b23360e9678905aa09c33c23dfd54345e7aeb268d2d1175421cd0"
+        }
+      ]
+    },
+    {
+      "id": "codex-add-projects-openai",
+      "target": ".codex/skills/codew-add-projects/agents/openai.yaml",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/codex/add-projects-openai.yaml",
+        "sha256": "5518afb9a32444c1f6ee1308653fa9301991873aa45a6d303d32c7a9fc69583b"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "b09f6dc1d6d30f862ea3f8518a7f756f2a1c9e3c5a75c92dccd15f913c1bbe15"
+        },
+        {
+          "sha256": "b3359c3a66e3b1425565cf1d5cc5e5f31efc0ea0d2d1e916f9682ac958c4f97d"
+        }
+      ]
+    },
+    {
+      "id": "codex-resolve-branch-skill",
+      "target": ".codex/skills/codew-resolve-branch/SKILL.md",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/codew-resolve-branch.SKILL.md",
+        "sha256": "eaa29f271990b4058b584ef79360963fc57bc76b25f5403d34c7f00a9b66c033"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "6ec7e4a68edce9f3155014296c6bf5829556a1a530a01111205a48813c55054c"
+        },
+        {
+          "sha256": "6725a7a9c7a4829e5236f92968cd5f84773464fc84f911865783553b3ac7e76f"
+        }
+      ]
+    },
+    {
+      "id": "codex-resolve-branch-openai",
+      "target": ".codex/skills/codew-resolve-branch/agents/openai.yaml",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/codex/resolve-branch-openai.yaml",
+        "sha256": "e854ad71826040b985bbf698c5adf7bd67da8b42465934a80fdeb09669ff4b23"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "claude-add-projects-skill",
+      "target": ".claude/skills/codew-add-projects/SKILL.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/codew-add-projects.SKILL.md",
+        "sha256": "e4227971cd70c3fab6c0cdd47e644f90425e827e71c37b9660b091421c849e00"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "844609c6903f6bcd4db54316b81b24a800910899d2732b299e2c5ea1aad1a35e"
+        },
+        {
+          "sha256": "d42d6055203b23360e9678905aa09c33c23dfd54345e7aeb268d2d1175421cd0"
+        }
+      ]
+    },
+    {
+      "id": "claude-add-projects-command",
+      "target": ".claude/commands/codew/add-projects.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/claude/add-projects.md",
+        "sha256": "19d431eb55590377539bd8b11c46fabc2c9c45ebad1cc0bcfe1907073d1d5d14"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "d11f7d36f41d3b93d08a0903164609ac2329d1396a10e5e2a9317190b6535c11"
+        },
+        {
+          "sha256": "6dc0f7037314969323c1748cec134aaa63aa52552998d6daa00e771dacd5569a"
+        }
+      ]
+    },
+    {
+      "id": "claude-resolve-branch-skill",
+      "target": ".claude/skills/codew-resolve-branch/SKILL.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/codew-resolve-branch.SKILL.md",
+        "sha256": "eaa29f271990b4058b584ef79360963fc57bc76b25f5403d34c7f00a9b66c033"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true,
+      "replaceable": [
+        {
+          "sha256": "6ec7e4a68edce9f3155014296c6bf5829556a1a530a01111205a48813c55054c"
+        },
+        {
+          "sha256": "6725a7a9c7a4829e5236f92968cd5f84773464fc84f911865783553b3ac7e76f"
+        }
+      ]
+    },
+    {
+      "id": "codex-cli-reference-skill",
+      "target": ".codex/skills/code-workspace-cli/SKILL.md",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/SKILL.md",
+        "sha256": "ce539bdeac814f04d23c1c8dcf008ebf1c8f792c4890e7f4cf8e8f8e01cbdc54"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "claude-cli-reference-skill",
+      "target": ".claude/skills/code-workspace-cli/SKILL.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/SKILL.md",
+        "sha256": "ce539bdeac814f04d23c1c8dcf008ebf1c8f792c4890e7f4cf8e8f8e01cbdc54"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "codex-cli-reference-commands",
+      "target": ".codex/skills/code-workspace-cli/references/commands.md",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/references/commands.md",
+        "sha256": "e684db824c2d570e94bda7b4487fd25b5993bf8bd4653b0dca6e12df9d551eed"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "claude-cli-reference-commands",
+      "target": ".claude/skills/code-workspace-cli/references/commands.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/references/commands.md",
+        "sha256": "e684db824c2d570e94bda7b4487fd25b5993bf8bd4653b0dca6e12df9d551eed"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "codex-cli-reference-troubleshooting",
+      "target": ".codex/skills/code-workspace-cli/references/troubleshooting.md",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/references/troubleshooting.md",
+        "sha256": "173b0c7926a4670736544f7b75e3b67d4b3c42bd03ccaa03645f8708ac771b01"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "claude-cli-reference-troubleshooting",
+      "target": ".claude/skills/code-workspace-cli/references/troubleshooting.md",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/references/troubleshooting.md",
+        "sha256": "173b0c7926a4670736544f7b75e3b67d4b3c42bd03ccaa03645f8708ac771b01"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "codex-cli-reference-openai",
+      "target": ".codex/skills/code-workspace-cli/agents/openai.yaml",
+      "tools": [
+        "codex"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/agents/openai.yaml",
+        "sha256": "6e4e5e4824f1f8cacd5617f68bc7abf27a0bbe1d0767a79574022a8d658760fc"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    },
+    {
+      "id": "claude-cli-reference-openai",
+      "target": ".claude/skills/code-workspace-cli/agents/openai.yaml",
+      "tools": [
+        "claude"
+      ],
+      "desired": {
+        "source": "templates/agent/code-workspace-cli/agents/openai.yaml",
+        "sha256": "6e4e5e4824f1f8cacd5617f68bc7abf27a0bbe1d0767a79574022a8d658760fc"
+      },
+      "provenance": {
+        "kind": "builtin-agent"
+      },
+      "allowMissing": true
+    }
+  ]
+}

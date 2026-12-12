@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Workspace CLI"
+  short_description: "Choose workspace commands and recover CLI failures"
+  default_prompt: "Use $code-workspace-cli to choose and run the Code Workspace commands needed for this task."

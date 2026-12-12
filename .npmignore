@@ -1,0 +1,6 @@
+src/__test__/
+.codew/
+.codex/
+.claude/
+openspec/
+config-workspace.yaml

@@ -1,0 +1,44 @@
+{
+  "name": "@icebearx-ai/code-workspace",
+  "version": "0.1.0-beta.9",
+  "description": "Local multi-project registry and safety layer for AI coding workspaces",
+  "author": "icebearx-ai",
+  "license": "MIT",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "code-workspace": "bin/code-workspace.js",
+    "codew": "bin/code-workspace.js"
+  },
+  "files": [
+    "assets",
+    "bin",
+    "src",
+    "artifacts",
+    "schemas",
+    ".env.example",
+    "README.md",
+    "README.en-US.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "test": "node --test src/__test__/*.test.js",
+    "check": "npm test && npm run pack:check",
+    "pack:check": "npm pack --dry-run",
+    "cli": "node bin/code-workspace.js",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.7.0",
+    "js-yaml": "^5.2.2",
+    "proper-lockfile": "^4.1.2"
+  }
+}

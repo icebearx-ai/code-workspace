@@ -1,0 +1,271 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const yaml = require("js-yaml");
+
+const packageJson = require("../../package.json");
+
+const { loadInitManifest } = require("../core/init");
+const { collectWorkspaceSetup, initializeWorkspace } = require("../core/initializer");
+const { createInitPlan } = require("../init/plan");
+const { collectInitPlan } = require("../init/wizard");
+
+function temporaryRoot() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "code-workspace-init-"));
+}
+
+test("init manifest describes only workspace-owned assets", () => {
+  const manifest = loadInitManifest();
+  assert.equal(manifest.schemaVersion, 2);
+  assert.equal(manifest.releaseVersion, packageJson.version);
+  assert.deepEqual(manifest.tools, ["claude", "codex"]);
+  assert.equal(manifest.sources.length, 9);
+  assert.equal(manifest.managedFiles.length, 16);
+  assert(manifest.managedFiles.some((entry) => entry.provenance?.kind === "builtin-agent"));
+  assert(manifest.sources.every((entry) => entry.kind === "asset"));
+  assert(manifest.managedFiles.every((entry) => entry.desired.sha256.length === 64));
+  assert.equal(manifest.resources, undefined);
+});
+
+test("init planning contains workspace settings without an upstream package plan", () => {
+  const plan = createInitPlan({
+    root: "/workspace",
+    workspace: { name: "payments", uuid: "workspace-id" },
+    tools: ["codex"],
+    monitor: { enable: true, url: "http://127.0.0.1:3211" },
+    language: "zh-CN",
+  });
+  assert.equal(plan.openspec, undefined);
+  assert.equal(plan.language, "zh-CN");
+  assert.deepEqual(plan.tools, ["codex"]);
+});
+
+test("interactive init collects and confirms a complete workspace plan before writing files", async () => {
+  const root = temporaryRoot();
+  const calls = [];
+  const answers = {
+    text: ["payments"],
+    select: ["zh-CN"],
+    multiselect: [["codex"]],
+    confirm: [true, true],
+  };
+  const ui = {
+    intro: () => calls.push("intro"),
+    note: (title) => calls.push(title),
+    text: async () => answers.text.shift(),
+    select: async () => answers.select.shift(),
+    multiselect: async (label, choices, initialValues) => {
+      if (label.startsWith("Extensions")) {
+        assert.deepEqual(initialValues, []);
+        return [];
+      }
+      return answers.multiselect.shift();
+    },
+    confirm: async () => answers.confirm.shift(),
+    close: (message) => calls.push(message),
+  };
+  const plan = await collectInitPlan(root, loadInitManifest(), { ui, nodeVersion: "24.0.0" });
+  assert.equal(plan.workspace.name, "payments");
+  assert.equal(plan.workspace.dev, undefined);
+  assert.equal(plan.openspec, undefined);
+  assert.equal(plan.language, "zh-CN");
+  assert.deepEqual(plan.tools, ["codex"]);
+  assert.equal(plan.monitor, undefined);
+  assert(calls.includes("Ready to initialize"));
+  assert(!fs.existsSync(path.join(root, ".codew")));
+});
+
+test("interactive init offers every implemented Agent adapter", async () => {
+  const root = temporaryRoot();
+  let offered = null;
+  const ui = {
+    intro() {},
+    note() {},
+    text: async () => "payments",
+    select: async (_label, choices) => choices[0].value,
+    multiselect: async (label, choices, initialValues) => {
+      offered = { label, choices, initialValues };
+      return ["claude", "codex"];
+    },
+    confirm: async () => true,
+    close() {},
+  };
+  const plan = await collectInitPlan(root, loadInitManifest(), { ui });
+  assert.deepEqual(offered.choices, [
+    { value: "claude", label: "Claude Code" },
+    { value: "codex", label: "Codex" },
+    { value: "cursor", label: "Cursor" },
+    { value: "windsurf", label: "Windsurf" },
+    { value: "gemini", label: "Gemini CLI" },
+    { value: "deepseek", label: "DeepSeek" },
+  ]);
+  assert.deepEqual(offered.initialValues, ["claude", "codex"]);
+  assert.deepEqual(plan.tools, ["claude", "codex"]);
+});
+
+test("interactive init no longer asks for development mode", async () => {
+  const root = temporaryRoot();
+  const calls = [];
+  const ui = {
+    intro() {},
+    note(title) { calls.push(title); },
+    text: async () => "container-workspace",
+    select: async (label, choices) => {
+      assert.notEqual(label, "Development mode");
+      return choices[0].value;
+    },
+    multiselect: async () => ["codex"],
+    confirm: async () => true,
+    close() {},
+  };
+  const plan = await collectInitPlan(root, loadInitManifest(), { ui });
+  assert.equal(plan.workspace.dev, undefined);
+  assert(calls.includes("Ready to initialize"));
+});
+
+test("interactive init reads a v1 workspace through the legacy language compatibility path", async () => {
+  const root = temporaryRoot();
+  fs.mkdirSync(path.join(root, ".codew"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".codew", "config.yaml"), [
+    "schemaVersion: 1",
+    "workspace:",
+    "  name: legacy-interactive",
+    "  uuid: 123e4567-e89b-42d3-a456-426614174000",
+    "monitor:",
+    "  enable: false",
+    "projects:",
+    "  ref: config-projects.yaml",
+    "",
+  ].join("\n"));
+  fs.writeFileSync(path.join(root, ".codew", "config-projects.yaml"), "schemaVersion: 1\nprojects: []\n");
+  fs.writeFileSync(path.join(root, ".codew", "state.json"), `${JSON.stringify({ workspaceLanguage: "zh-CN" }, null, 2)}\n`);
+  const ui = {
+    intro() {},
+    note() {},
+    text: async (_label, initialValue) => { assert.equal(initialValue, "legacy-interactive"); return initialValue; },
+    select: async (_label, choices, initialIndex) => choices[initialIndex].value,
+    multiselect: async () => { throw new Error("explicit tools should be reused"); },
+    confirm: async () => true,
+    close() {},
+  };
+  const plan = await collectInitPlan(root, loadInitManifest(), { ui, tools: ["codex"] });
+  assert.equal(plan.workspace.name, "legacy-interactive");
+  assert.equal(plan.language, "zh-CN");
+  assert.deepEqual(plan.tools, ["codex"]);
+});
+
+test("workspace setup no longer collects a monitor configuration domain", async () => {
+  const config = await collectWorkspaceSetup(temporaryRoot(), { tools: ["codex"], interactive: false });
+  assert.equal(config.monitor, undefined);
+  assert.equal(config.workspace.language, "zh-CN");
+});
+
+test("legacy workspace.dev is ignored and removed when configuration is rewritten", async () => {
+  const root = temporaryRoot();
+  fs.mkdirSync(path.join(root, ".codew"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".codew", "config.yaml"), [
+    "schemaVersion: 2",
+    "workspace:",
+    "  name: legacy-dev",
+    "  uuid: 123e4567-e89b-42d3-a456-426614174000",
+    "  language: zh-CN",
+    "  dev: false",
+    "projects:",
+    "  ref: config-projects.yaml",
+    "",
+  ].join("\n"));
+  fs.writeFileSync(path.join(root, ".codew", "config-projects.yaml"), "schemaVersion: 1\nprojects: []\n");
+
+  const result = await initializeWorkspace(root, {
+    nodeVersion: "24.0.0",
+    tools: [],
+    interactive: false,
+    run: (command) => { throw new Error(`unexpected command: ${command}`); },
+  });
+  assert.equal(result.workspaceConfig.workspace.dev, undefined);
+  const config = yaml.load(fs.readFileSync(path.join(root, ".codew", "config.yaml"), "utf8"));
+  assert.equal(config.workspace.dev, undefined);
+});
+
+test("initializer rejects unsupported Node versions before mutating the target", async () => {
+  const root = temporaryRoot();
+  await assert.rejects(
+    initializeWorkspace(root, { nodeVersion: "18.0.0", tools: [], interactive: false }),
+    /Node 20\.19\.0 or newer/
+  );
+  assert(!fs.existsSync(path.join(root, ".codew")));
+});
+
+test("non-interactive init migrates legacy state without consulting openspec files", async () => {
+  const root = temporaryRoot();
+  const openspecFile = path.join(root, "openspec", "config.yaml");
+  fs.mkdirSync(path.dirname(openspecFile), { recursive: true });
+  fs.writeFileSync(openspecFile, "schema: user-owned\nlanguage: intentionally-ignored\n");
+  fs.mkdirSync(path.join(root, ".codew"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".codew", "config.yaml"), [
+    "workspace:",
+    "  name: legacy-yes",
+    "  uuid: 123e4567-e89b-42d3-a456-426614174000",
+    "monitor:",
+    "  enable: false",
+    "projects:",
+    "  ref: config-projects.yaml",
+    "",
+  ].join("\n"));
+  fs.writeFileSync(path.join(root, ".codew", "config-projects.yaml"), "schemaVersion: 1\nprojects: []\n");
+  fs.writeFileSync(path.join(root, ".codew", "state.json"), `${JSON.stringify({ workspaceLanguage: "zh-CN" }, null, 2)}\n`);
+
+  const result = await initializeWorkspace(root, {
+    nodeVersion: "24.0.0",
+    tools: [],
+    interactive: false,
+    run: (command) => { throw new Error(`unexpected command: ${command}`); },
+  });
+  assert.equal(result.migration.schema.fromVersion, 0);
+  assert.equal(result.migration.language.source, "legacy-state");
+  assert(result.migration.steps.some((step) => step.kind === "workspace-language"));
+  const config = yaml.load(fs.readFileSync(path.join(root, ".codew", "config.yaml"), "utf8"));
+  assert.equal(config.schemaVersion, 2);
+  assert.equal(config.workspace.language, "zh-CN");
+  const state = JSON.parse(fs.readFileSync(path.join(root, ".codew", "state.json"), "utf8"));
+  assert.equal(state.workspaceLanguage, undefined);
+  assert.deepEqual(state.tools, []);
+  assert.equal(fs.readFileSync(openspecFile, "utf8"), "schema: user-owned\nlanguage: intentionally-ignored\n");
+});
+
+test("initializer neither invokes an openspec executable nor creates an openspec directory", async () => {
+  const root = temporaryRoot();
+  await initializeWorkspace(root, {
+    nodeVersion: "24.0.0",
+    tools: [],
+    interactive: false,
+    run: (command) => { throw new Error(`unexpected command: ${command}`); },
+  });
+  assert.equal(fs.existsSync(path.join(root, "openspec")), false);
+});
+
+test("initializer rolls back workspace-owned files after a local stage failure", async () => {
+  const root = temporaryRoot();
+  let failure;
+  await assert.rejects(
+    initializeWorkspace(root, {
+      nodeVersion: "24.0.0",
+      tools: [],
+      interactive: false,
+      onStage: (name) => {
+        if (name === "Prepare local workspace configuration") throw new Error("injected workspace failure");
+      },
+    }),
+    (error) => {
+      failure = error;
+      return /injected workspace failure/.test(error.message);
+    }
+  );
+  assert.equal(fs.existsSync(path.join(root, "USER_GUIDE.md")), false);
+  assert.equal(fs.existsSync(path.join(root, ".codew")), false);
+  assert.equal(fs.existsSync(path.join(root, "openspec")), false);
+  assert.equal(failure.details.workspaceRolledBack, true);
+  assert.equal(failure.details.externalEffects, undefined);
+});
