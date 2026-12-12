@@ -81,7 +81,9 @@ test('install rejects configuration options, exact version mismatches and missin
   assert.deepEqual(fs.readdirSync(root), []);
   init(root);
   for (const option of ['--language', '--tools', '--workspace-name']) assert.equal(run(root, 'install', option, 'x').diagnostics[0].code, 'CLI_UNKNOWN_OPTION');
-  const manifest = loadWorkspaceManifest(root); manifest.codewVersion += '.different'; saveWorkspaceManifest(root, manifest);
+  const manifest = loadWorkspaceManifest(root);
+  manifest.codewVersion = manifest.codewVersion === '0.0.0' ? '0.0.1' : '0.0.0';
+  saveWorkspaceManifest(root, manifest);
   const before = snapshot(root);
   assert.equal(run(root, 'install', '--force').diagnostics[0].code, 'CODEW_VERSION_MISMATCH');
   assert.deepEqual(snapshot(root), before);
